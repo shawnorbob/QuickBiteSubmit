@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard – QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .navbar { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 12px; }
+    .logo { object-fit:contain; filter:sepia(0.4); }
+
+    .table-container { max-height:450px; overflow-y:auto; margin:20px auto; width:95%; border-radius:12px; }
+
+    #storageTable { width:100%; border-collapse:collapse; font-family:Arial,sans-serif; background:#fff; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
+    #storageTable th { background:linear-gradient(90deg,#00bcd4,#2196f3); color:white; padding:12px; text-align:left; font-size:14px; position:sticky; top:0; z-index:2; }
+    #storageTable td { padding:10px; border-bottom:1px solid #eee; font-size:13px; }
+    #storageTable tr:nth-child(even) { background:#f9f9f9; }
+    #storageTable tr:hover { background:#e0f7fa; transition:0.3s; }
+    #storageTable td:first-child { font-weight:bold; color:#333; }
+    #storageTable input { width:70px; padding:4px; border:1px solid #ccc; border-radius:5px; text-align:center; }
+
+    #ordersTable, #deliveriesTable {
+      width:100%; border-collapse:collapse; font-family:Arial,sans-serif;
+      background:#fff; box-shadow:0 4px 15px rgba(0,0,0,0.1); margin-top:10px;
+    }
+    #ordersTable th, #deliveriesTable th {
+      background:linear-gradient(90deg,#00bcd4,#2196f3); color:white;
+      padding:12px; text-align:left; font-size:13px; position:sticky; top:0; z-index:2;
+    }
+    #ordersTable td, #deliveriesTable td {
+      padding:10px; border-bottom:1px solid #eee; font-size:12px; vertical-align:top;
+    }
+    #ordersTable tr:nth-child(even), #deliveriesTable tr:nth-child(even) { background:#f9f9f9; }
+    #ordersTable tr:hover, #deliveriesTable tr:hover { background:#e0f7fa; transition:0.3s; }
+
+    .delivery-badge { background:#27ae60; color:white; padding:3px 8px; border-radius:10px; font-size:11px; font-weight:bold; }
+    .no-delivery-badge { background:#aaa; color:white; padding:3px 8px; border-radius:10px; font-size:11px; }
+
+    .status-msg { text-align:center; font-size:14px; padding:12px; color:#2196f3; font-style:italic; }
+    .status-msg.error { color:#c0392b; background:#fdecea; border:1px solid #f5c6cb; border-radius:8px; padding:14px 18px; font-style:normal; font-weight:bold; }
+    .status-msg.success { color:#27ae60; font-style:normal; }
+
+    .refresh-btn { background:#2196f3; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:13px; margin-left:8px; }
+    .refresh-btn:hover { background:#1976d2; }
+    .panel button { color:blue; background:aquamarine; }
+
+    #storageSaveMsg { font-size:13px; margin-left:10px; font-style:italic; }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <h2 style="color:antiquewhite;">QuickBite</h2>
+  <img class="logo" src="logo.png" alt="Logo" style="height:34px;width:28px;">
+</div>
+<div class="container">
+  <h1 style="background-color:rgb(186,245,186);">Admin Dashboard</h1>
+  <div class="panel" style="background-color:rgb(186,245,186);">
+    <button onclick="showStorage()">Menu Storage</button>
+    <button onclick="loadOrders()">All Orders</button>
+    <button onclick="loadDeliveries()">Deliveries</button>
+    <button class="refresh-btn" onclick="refreshData()">&#8635; Refresh</button>
+    <br><br>
+
+    <p id="globalStatus" class="status-msg" style="display:none;"></p>
+
+    <!-- MENU STORAGE TABLE -->
+    <div class="table-container">
+      <table id="storageTable" style="width:95%;display:none;">
+        <tr><th>Items</th><th>Type / Ingredient</th><th>Items Available</th><th>Overall Cost on Items</th></tr>
+        <tr><td>Burger</td><td>Chickens for Burger</td><td><input type="text" data-key="0-qty" onchange="saveField(this)"></td><td><input type="number" data-key="0-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Burger</td><td>Cheese for Burgers</td><td><input type="text" data-key="1-qty" onchange="saveField(this)"></td><td><input type="number" data-key="1-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Burger</td><td>Veggies for Burger</td><td><input type="text" data-key="2-qty" onchange="saveField(this)"></td><td><input type="number" data-key="2-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Burger</td><td>Beef for Burger</td><td><input type="text" data-key="3-qty" onchange="saveField(this)"></td><td><input type="number" data-key="3-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Pizza</td><td>Pepperoni</td><td><input type="text" data-key="4-qty" onchange="saveField(this)"></td><td><input type="number" data-key="4-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Pizza</td><td>Chicken</td><td><input type="text" data-key="5-qty" onchange="saveField(this)"></td><td><input type="number" data-key="5-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Pizza</td><td>Cheese</td><td><input type="text" data-key="6-qty" onchange="saveField(this)"></td><td><input type="number" data-key="6-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Pizza</td><td>Vegetarian</td><td><input type="text" data-key="7-qty" onchange="saveField(this)"></td><td><input type="number" data-key="7-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Meals</td><td>Rice</td><td><input type="text" data-key="8-qty" onchange="saveField(this)"></td><td><input type="number" data-key="8-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Meals</td><td>Peas</td><td><input type="text" data-key="9-qty" onchange="saveField(this)"></td><td><input type="number" data-key="9-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Meals</td><td>Chicken</td><td><input type="text" data-key="10-qty" onchange="saveField(this)"></td><td><input type="number" data-key="10-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Meals</td><td>Fries</td><td><input type="text" data-key="11-qty" onchange="saveField(this)"></td><td><input type="number" data-key="11-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Breads</td><td>Burger Bread</td><td><input type="text" data-key="12-qty" onchange="saveField(this)"></td><td><input type="number" data-key="12-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Breads</td><td>Bad Dog Breads</td><td><input type="text" data-key="13-qty" onchange="saveField(this)"></td><td><input type="number" data-key="13-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Breads</td><td>Normal Breads</td><td><input type="text" data-key="14-qty" onchange="saveField(this)"></td><td><input type="number" data-key="14-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Breakfast</td><td>Eggs</td><td><input type="text" data-key="15-qty" onchange="saveField(this)"></td><td><input type="number" data-key="15-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Breakfast</td><td>Bacon</td><td><input type="text" data-key="16-qty" onchange="saveField(this)"></td><td><input type="number" data-key="16-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Breakfast</td><td>Bad Dog Sausage</td><td><input type="text" data-key="17-qty" onchange="saveField(this)"></td><td><input type="number" data-key="17-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Breakfast</td><td>Fish</td><td><input type="text" data-key="18-qty" onchange="saveField(this)"></td><td><input type="number" data-key="18-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Breakfast</td><td>Cheese for Sandwich</td><td><input type="text" data-key="19-qty" onchange="saveField(this)"></td><td><input type="number" data-key="19-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Sides</td><td>Extra Fries</td><td><input type="text" data-key="20-qty" onchange="saveField(this)"></td><td><input type="number" data-key="20-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Sides</td><td>Chicken for Salad</td><td><input type="text" data-key="21-qty" onchange="saveField(this)"></td><td><input type="number" data-key="21-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Sides</td><td>Pork for Salad</td><td><input type="text" data-key="22-qty" onchange="saveField(this)"></td><td><input type="number" data-key="22-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Sides</td><td>Meatballs for Salad</td><td><input type="text" data-key="23-qty" onchange="saveField(this)"></td><td><input type="number" data-key="23-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Sides</td><td>Shrimps for Salad</td><td><input type="text" data-key="24-qty" onchange="saveField(this)"></td><td><input type="number" data-key="24-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Sides</td><td>Noodles</td><td><input type="text" data-key="25-qty" onchange="saveField(this)"></td><td><input type="number" data-key="25-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Sides</td><td>Flour for Meat Pie</td><td><input type="text" data-key="26-qty" onchange="saveField(this)"></td><td><input type="number" data-key="26-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Beverages</td><td>Bigga Soda</td><td><input type="text" data-key="27-qty" onchange="saveField(this)"></td><td><input type="number" data-key="27-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Beverages</td><td>Box Juice</td><td><input type="text" data-key="28-qty" onchange="saveField(this)"></td><td><input type="number" data-key="28-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Beverages</td><td>Tru Juice</td><td><input type="text" data-key="29-qty" onchange="saveField(this)"></td><td><input type="number" data-key="29-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Beverages</td><td>Sprite</td><td><input type="text" data-key="30-qty" onchange="saveField(this)"></td><td><input type="number" data-key="30-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Beverages</td><td>Coca Cola</td><td><input type="text" data-key="31-qty" onchange="saveField(this)"></td><td><input type="number" data-key="31-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Beverages</td><td>Water</td><td><input type="text" data-key="32-qty" onchange="saveField(this)"></td><td><input type="number" data-key="32-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Tea Mix</td><td>Chocolate</td><td><input type="text" data-key="33-qty" onchange="saveField(this)"></td><td><input type="number" data-key="33-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Tea Mix</td><td>Mint</td><td><input type="text" data-key="34-qty" onchange="saveField(this)"></td><td><input type="number" data-key="34-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Tea Mix</td><td>Milo</td><td><input type="text" data-key="35-qty" onchange="saveField(this)"></td><td><input type="number" data-key="35-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Tea Mix</td><td>Sugar</td><td><input type="text" data-key="36-qty" onchange="saveField(this)"></td><td><input type="number" data-key="36-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Tea Mix</td><td>Milk</td><td><input type="text" data-key="37-qty" onchange="saveField(this)"></td><td><input type="number" data-key="37-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Others</td><td>Farm Products</td><td><input type="text" data-key="38-qty" onchange="saveField(this)"></td><td><input type="number" data-key="38-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Others</td><td>Sauces</td><td><input type="text" data-key="39-qty" onchange="saveField(this)"></td><td><input type="number" data-key="39-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Others</td><td>Seasonings</td><td><input type="text" data-key="40-qty" onchange="saveField(this)"></td><td><input type="number" data-key="40-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Others</td><td>Salts</td><td><input type="text" data-key="41-qty" onchange="saveField(this)"></td><td><input type="number" data-key="41-cost" onchange="saveField(this)"></td></tr>
+        <tr><td>Others</td><td>Oils</td><td><input type="text" data-key="42-qty" onchange="saveField(this)"></td><td><input type="number" data-key="42-cost" onchange="saveField(this)"></td></tr>
+      </table>
+      <span id="storageSaveMsg" style="font-size:13px;margin-left:10px;font-style:italic;"></span>
+    </div>
+
+    <!-- ALL ORDERS -->
+    <div id="ordersSection" style="display:none;">
+      <h3 style="margin-top:10px;">All Orders</h3>
+      <p id="ordersStatus" class="status-msg"></p>
+      <div class="table-container">
+        <table id="ordersTable">
+          <thead>
+            <tr>
+              <th>Order ID</th><th>Name</th><th>ID</th><th>Department</th>
+              <th>Role</th><th>Items</th><th>Total</th><th>Status</th>
+              <th>Date</th><th>Delivery</th><th>Mobile</th><th>Location</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DELIVERIES -->
+    <div id="deliveriesSection" style="display:none;">
+      <h3 style="margin-top:10px;">Delivery Orders</h3>
+      <p id="deliveriesStatus" class="status-msg"></p>
+      <div class="table-container">
+        <table id="deliveriesTable">
+          <thead>
+            <tr>
+              <th>Order ID</th><th>Name</th><th>Items</th>
+              <th>Total</th><th>Date</th><th>Mobile</th><th>Location</th>
+            </tr>
+          </thead>
+          <tbody id="deliveriesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <br>
+  <a href="index1.html">
+    <button onclick="sessionStorage.removeItem('isAdmin')">Logout</button>
+  </a>
+  <a href="adminreceipt.html"><button>Receipt Viewer</button></a>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztZqRpuMm_IX-t9Kz1sPfqZG4egUEF9VdLb6Jz5qPnkVuW1yK6zaN_C9PgENB_0AoE5Q/exec";
+const STORAGE_URL = "https://script.google.com/macros/s/AKfycbxt7KhRgn5FCm2G5sUStmO-DNxnxPziB5fpsRB4uwgHR5102GwwDBhtnII_rfGbJYg2/exec";
+
+function checkAdmin() {
+  if (sessionStorage.getItem("isAdmin") !== "true") {
+    window.location.href = "index1.html";
+  }
+}
+
+function hideAll() {
+  document.getElementById("storageTable").style.display      = "none";
+  document.getElementById("ordersSection").style.display     = "none";
+  document.getElementById("deliveriesSection").style.display = "none";
+  document.getElementById("globalStatus").style.display      = "none";
+}
+
+// ── MENU STORAGE — Google Sheet read/write ─────────────────────────────────
+
+function showStorageMsg(text, color) {
+  const el = document.getElementById("storageSaveMsg");
+  el.textContent = text;
+  el.style.color = color;
+  setTimeout(() => { el.textContent = ""; }, 3000);
+}
+
+async function loadStorageValues() {
+  showStorageMsg("Loading…", "#2196f3");
+  try {
+    const res = await fetch(STORAGE_URL + "?action=read");
+    const data = await res.json();
+    document.querySelectorAll("#storageTable input[data-key]").forEach(inp => {
+      const k = inp.getAttribute("data-key");
+      if (data[k] !== undefined && data[k] !== "") inp.value = data[k];
+    });
+    showStorageMsg("Loaded ✓", "#27ae60");
+  } catch (e) {
+    showStorageMsg("Failed to load: " + e.message, "#c0392b");
+  }
+}
+
+async function saveField(inp) {
+  const key = inp.getAttribute("data-key");
+  const value = inp.value;
+  showStorageMsg("Saving…", "#2196f3");
+  try {
+    await fetch(STORAGE_URL + "?action=write&key=" + encodeURIComponent(key) + "&value=" + encodeURIComponent(value));
+    showStorageMsg("Saved ✓", "#27ae60");
+  } catch (e) {
+    showStorageMsg("Save failed: " + e.message, "#c0392b");
+  }
+}
+
+function showStorage() {
+  hideAll();
+  const t = document.getElementById("storageTable");
+  const isHidden = (t.style.display === "none" || t.style.display === "");
+  t.style.display = isHidden ? "table" : "none";
+  if (isHidden) loadStorageValues();
+}
+
+// ── ORDERS ─────────────────────────────────────────────────────────────────
+
+async function fetchOrders() {
+  const res = await fetch(SCRIPT_URL);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  if (!Array.isArray(data)) throw new Error("Unexpected response — redeploy your Apps Script.");
+  return data;
+}
+
+function showError(msg) {
+  const el = document.getElementById("globalStatus");
+  el.style.display = "block";
+  el.className = "status-msg error";
+  el.textContent = "❌ " + msg;
+}
+
+async function loadOrders() {
+  hideAll();
+  document.getElementById("ordersSection").style.display = "block";
+  const statusEl = document.getElementById("ordersStatus");
+  statusEl.className = "status-msg";
+  statusEl.textContent = "Loading orders…";
+  document.getElementById("ordersBody").innerHTML = "";
+
+  try {
+    const rows = await fetchOrders();
+    if (rows.length === 0) { statusEl.textContent = "No orders yet."; return; }
+    statusEl.className = "status-msg success";
+    statusEl.textContent = `Showing ${rows.length} order(s).`;
+    const tbody = document.getElementById("ordersBody");
+    rows.forEach(r => {
+      const hasDelivery = (r["Delivery"] || "").toUpperCase() === "YES";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${r["Orders Number"] || ""}</td>
+        <td>${r["Customers Name"] || ""}</td>
+        <td>${r["ID Number"] || ""}</td>
+        <td>${r["Department"] || ""}</td>
+        <td>${r["Role"] || ""}</td>
+        <td>${r["Items Ordered"] || ""}</td>
+        <td>$${r["Cost Price"] || "0"}</td>
+        <td>${r["Service"] || ""}</td>
+        <td>${r["Dates"] || ""}</td>
+        <td>${hasDelivery ? '<span class="delivery-badge">YES</span>' : '<span class="no-delivery-badge">NO</span>'}</td>
+        <td>${r["Mobile"] || "N/A"}</td>
+        <td>${r["Location"] || "N/A"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    statusEl.textContent = "";
+    showError("Could not load orders. " + err.message);
+  }
+}
+
+async function loadDeliveries() {
+  hideAll();
+  document.getElementById("deliveriesSection").style.display = "block";
+  const statusEl = document.getElementById("deliveriesStatus");
+  statusEl.className = "status-msg";
+  statusEl.textContent = "Loading deliveries…";
+  document.getElementById("deliveriesBody").innerHTML = "";
+
+  try {
+    const rows = await fetchOrders();
+    const deliveries = rows.filter(r => (r["Delivery"] || "").toUpperCase() === "YES");
+    if (deliveries.length === 0) { statusEl.textContent = "No delivery orders yet."; return; }
+    statusEl.className = "status-msg success";
+    statusEl.textContent = `Showing ${deliveries.length} delivery order(s).`;
+    const tbody = document.getElementById("deliveriesBody");
+    deliveries.forEach(r => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${r["Orders Number"] || ""}</td>
+        <td>${r["Customers Name"] || ""}</td>
+        <td>${r["Items Ordered"] || ""}</td>
+        <td>$${r["Cost Price"] || "0"}</td>
+        <td>${r["Dates"] || ""}</td>
+        <td><strong>${r["Mobile"] || "N/A"}</strong></td>
+        <td><strong>${r["Location"] || "N/A"}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    statusEl.textContent = "";
+    showError("Could not load deliveries. " + err.message);
+  }
+}
+
+function refreshData() {
+  if (document.getElementById("ordersSection").style.display !== "none") loadOrders();
+  else if (document.getElementById("deliveriesSection").style.display !== "none") loadDeliveries();
+}
+
+checkAdmin();
+</script>
+</body>
+</html>

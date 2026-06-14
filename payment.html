@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment – QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .navbar { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 12px; }
+    .logo { object-fit:contain; filter:sepia(0.4); }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <h2 style="color:antiquewhite;">QuickBite</h2>
+  <img class="logo" src="logo.png" alt="Logo" style="height:34px;width:28px;">
+</div>
+<div class="container" style="background-color:rgb(122, 223, 119);">
+  <h1>Payment</h1>
+  <p id="userDisplay"></p>
+  <h2 id="paymentTotal"></h2>
+  <input type="text" id="cardNumber" placeholder="Card Number (16 digits)"><br>
+  <input type="text" id="expiry" placeholder="Expiry Date (MM/YY)"><br>
+  <input type="text" id="cvc" placeholder="CVV (3 digits)"><br><br>
+  <button onclick="cancelPayment()">Cancel</button>
+  <button onclick="processPayment()">Pay Now</button>
+  <a href="orders.html"><button>Back to Orders</button></a>
+  <p id="message"></p>
+</div>
+<script src="script1.js"></script>
+</body>
+</html>

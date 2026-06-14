@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Receipt – QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .navbar { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 12px; }
+    .logo { object-fit:contain; filter:sepia(0.4); }
+
+    .search-bar { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:14px auto 10px; }
+    .search-bar input { padding:8px 12px; border-radius:8px; border:1px solid #ccc; font-size:14px; width:220px; }
+    .search-bar button { padding:8px 16px; border-radius:8px; background:#2196f3; color:white; border:none; cursor:pointer; font-size:14px; }
+    .search-bar button:hover { background:#1976d2; }
+
+    #orderPicker {
+      width:95%; max-width:700px; margin:0 auto 18px;
+      border-collapse:collapse; font-family:Arial,sans-serif;
+      background:#fff; box-shadow:0 4px 15px rgba(0,0,0,0.1);
+      border-radius:10px; overflow:hidden; display:none;
+    }
+    #orderPicker th { background:linear-gradient(90deg,#00bcd4,#2196f3); color:white; padding:10px; font-size:13px; text-align:left; }
+    #orderPicker td { padding:9px 10px; border-bottom:1px solid #eee; font-size:13px; }
+    #orderPicker tr:nth-child(even) { background:#f9f9f9; }
+    #orderPicker tr.data-row:hover { background:#e0f7fa; cursor:pointer; }
+    #orderPicker tr.data-row.selected { background:#b3e5fc; font-weight:bold; }
+
+    .status-msg { text-align:center; font-size:14px; padding:10px; font-style:italic; color:#2196f3; }
+    .status-msg.error { color:#c0392b; background:#fdecea; border:1px solid #f5c6cb; border-radius:8px; padding:14px 18px; font-style:normal; font-weight:bold; }
+    .status-msg.success { color:#27ae60; font-style:normal; }
+
+    /* ── Receipt — matches your reference exactly ── */
+    #receiptCard {
+      display:none;
+      max-width:480px;
+      margin:10px auto 30px;
+      background:#fff;
+      border-radius:4px;
+      box-shadow:0 2px 12px rgba(0,0,0,0.10);
+      padding:32px 36px 28px;
+      font-family:Arial,sans-serif;
+    }
+    #receiptCard h1 { text-align:center; font-size:22px; margin:0 0 4px; color:#111; }
+    #receiptCard .sub { text-align:center; color:#888; font-size:12px; margin-bottom:20px; }
+    #receiptUser, #receiptID, #receiptOrderID, #receiptStatus { margin:5px 0; font-size:14px; color:#333; }
+    #receiptList {
+      list-style:none; padding:10px 0; margin:12px 0;
+      border-top:1px dashed #ccc; border-bottom:1px dashed #ccc;
+    }
+    #receiptList li { display:flex; justify-content:space-between; font-size:13px; padding:4px 0; color:#444; }
+    #receiptTotal { text-align:right; font-size:18px; font-weight:bold; color:#111; margin-top:12px; }
+
+    .receipt-actions { display:flex; gap:10px; justify-content:center; margin-top:22px; flex-wrap:wrap; }
+    .receipt-actions button { padding:8px 20px; border-radius:6px; border:none; cursor:pointer; font-size:13px; font-weight:bold; }
+    .btn-dashboard { background:#e0f7fa; color:#006064; }
+    .btn-print { background:#2196f3; color:white; }
+    .btn-print:hover { background:#1976d2; }
+
+    @media print {
+      .navbar, .search-bar, #orderPicker, .receipt-actions, a { display:none !important; }
+      #receiptCard { display:block !important; box-shadow:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <h2 style="color:antiquewhite;">QuickBite</h2>
+  <img class="logo" src="logo.png" alt="Logo" style="height:34px;width:28px;">
+</div>
+
+<div class="container">
+  <h1>Admin Receipt Viewer</h1>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by name or Order ID…" oninput="filterOrders()">
+    <button onclick="loadOrderList()"> Refresh</button>
+  </div>
+
+  <p id="statusMsg" class="status-msg"></p>
+
+  <!-- Order picker -->
+  <table id="orderPicker">
+    <thead>
+      <tr><th>Order ID</th><th>Name</th><th>Department</th><th>Total</th><th>Date</th></tr>
+    </thead>
+    <tbody id="pickerBody"></tbody>
+  </table>
+      <a href="admintrackorders.html">
+        <button class="btn-dashboard">Dashboard</button>
+      </a>
+  <!-- Receipt — matches reference layout -->
+  <div id="receiptCard">
+    <h1>Receipt</h1>
+    <p class="sub">QuickBite – Official Order Receipt</p>
+
+    <p id="receiptUser"></p>
+    <p id="receiptID"></p>
+    <p id="receiptOrderID"></p>
+
+    <ul id="receiptList"></ul>
+
+    <h2 id="receiptTotal"></h2>
+    <p id="receiptStatus"></p>
+
+    <div class="receipt-actions">
+      <button class="btn-print" onclick="window.print()">Print Receipt</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztZqRpuMm_IX-t9Kz1sPfqZG4egUEF9VdLb6Jz5qPnkVuW1yK6zaN_C9PgENB_0AoE5Q/exec";
+let allRows = [];
+
+function checkAdmin() {
+  if (sessionStorage.getItem("isAdmin") !== "true") {
+    window.location.href = "index1.html";
+  }
+}
+
+async function fetchOrders() {
+  const res = await fetch(SCRIPT_URL);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  if (!Array.isArray(data)) throw new Error("Unexpected response — redeploy your Apps Script.");
+  return data;
+}
+
+async function loadOrderList() {
+  const statusMsg = document.getElementById("statusMsg");
+  statusMsg.className = "status-msg";
+  statusMsg.textContent = "Loading orders…";
+  document.getElementById("orderPicker").style.display = "none";
+  document.getElementById("receiptCard").style.display = "none";
+
+  try {
+    allRows = await fetchOrders();
+    if (allRows.length === 0) {
+      statusMsg.textContent = "No orders found in the sheet.";
+      return;
+    }
+    statusMsg.className = "status-msg success";
+    statusMsg.textContent = `${allRows.length} order(s) loaded. Click a row to view receipt.`;
+    renderPickerTable(allRows);
+  } catch (err) {
+    statusMsg.className = "status-msg error";
+    statusMsg.textContent = "❌ Failed to load orders. " + err.message +
+      " — Make sure you redeployed your Apps Script after updating Code.gs.";
+  }
+}
+
+function renderPickerTable(rows) {
+  const tbody = document.getElementById("pickerBody");
+  tbody.innerHTML = "";
+  if (rows.length === 0) return;
+  document.getElementById("orderPicker").style.display = "table";
+
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.className = "data-row";
+    tr.innerHTML = `
+      <td>${r["Orders Number"] || "—"}</td>
+      <td>${r["Customers Name"] || "—"}</td>
+      <td>${r["Department"] || "—"}</td>
+      <td>$${r["Cost Price"] || "0"}</td>
+      <td>${r["Dates"] || "—"}</td>
+    `;
+    tr.addEventListener("click", () => {
+      document.querySelectorAll("#pickerBody tr").forEach(t => t.classList.remove("selected"));
+      tr.classList.add("selected");
+      showReceipt(r);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function filterOrders() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  if (allRows.length === 0) return;
+  const filtered = allRows.filter(r =>
+    (r["Customers Name"] || "").toLowerCase().includes(q) ||
+    (r["Orders Number"]  || "").toLowerCase().includes(q)
+  );
+  renderPickerTable(filtered);
+  document.getElementById("receiptCard").style.display = "none";
+}
+
+function showReceipt(r) {
+  // Parse items string: "Crispy Chicken Burger x1 $800, Sprite x2 $300"
+  const itemsRaw  = r["Items Ordered"] || "";
+  const itemParts = itemsRaw.split(",").map(s => s.trim()).filter(Boolean);
+  let itemsHTML     = "";
+  let computedTotal = 0;
+
+  if (itemParts.length > 0) {
+    itemParts.forEach(part => {
+      const priceMatch = part.match(/\$(\d+)\s*$/);
+      const price      = priceMatch ? parseInt(priceMatch[1]) : null;
+      const label      = part.replace(/\$\d+\s*$/, "").trim();
+      if (price !== null) computedTotal += price;
+      itemsHTML += `<li><span>${label}</span><span>${price !== null ? "$" + price : ""}</span></li>`;
+    });
+  } else {
+    itemsHTML = "<li><span>No items recorded</span><span></span></li>";
+  }
+
+  const displayTotal = computedTotal > 0 ? computedTotal : (r["Cost Price"] || "0");
+
+  // Fill receipt fields — identical structure to reference
+  document.getElementById("receiptUser").textContent    = `Name: ${r["Customers Name"] || "—"} | User ID: ${r["ID Number"] || "—"}`;
+  document.getElementById("receiptID").textContent      = `Department: ${r["Department"] || "—"} | Role: ${r["Role"] || "—"}`;
+  document.getElementById("receiptOrderID").textContent = `Order ID: ${r["Orders Number"] || "—"}`;
+  document.getElementById("receiptList").innerHTML      = itemsHTML;
+  document.getElementById("receiptTotal").textContent   = `Total: $${displayTotal}`;
+  document.getElementById("receiptStatus").textContent  = `Status: ${r["Service"] || "Completed"} | Date: ${r["Dates"] || "—"}`;
+
+  const card = document.getElementById("receiptCard");
+  card.style.display = "block";
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+checkAdmin();
+loadOrderList();
+</script>
+</body>
+</html>

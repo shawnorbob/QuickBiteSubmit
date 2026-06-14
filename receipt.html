@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt – QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .navbar { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 12px; }
+    .logo { object-fit:contain; filter:sepia(0.4); }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <h2 style="color:antiquewhite;">QuickBite</h2>
+  <img class="logo" src="logo.png" alt="Logo" style="height:34px;width:28px;">
+</div>
+<div class="container">
+  <h1>Receipt</h1>
+  <p id="receiptUser"></p>
+  <p id="receiptID"></p>
+  <p id="receiptOrderID"></p>
+  <ul id="receiptList"></ul>
+  <h2 id="receiptTotal"></h2>
+  <p id="receiptStatus"></p>
+  <a href="contact.html"><button>Contact Us</button></a>
+  <button onclick="saveReceiptToDevice()">Save Receipt</button>
+ 
+</div>
+<script>
+function saveReceiptToDevice() {
+  const receipt = JSON.parse(localStorage.getItem("currentReceipt"));
+  if (!receipt) { alert("No receipt to save!"); return; }
+
+  const itemsText = (receipt.orders || []).map(o =>
+    ` - ${o.item}${o.type ? " (" + o.type + ")" : ""} x${o.quantity} $${o.quantity * o.price}`
+  ).join("\n");
+
+  const text =
+    "========== QUICKBITE RECEIPT ==========\n" +
+    `Name: ${receipt.name}\n` +
+    `User ID: ${receipt.userID}\n` +
+    `Department: ${receipt.department}\n` +
+    `Role: ${receipt.area}\n` +
+    `Order ID: ${receipt.id}\n` +
+    `Date: ${receipt.date}\n` +
+    `Status: ${receipt.status}\n` +
+    "---------------------------------------\n" +
+    "Items:\n" + itemsText + "\n" +
+    "---------------------------------------\n" +
+    `Total: $${receipt.total}\n` +
+    "=======================================";
+
+  const blob = new Blob([text], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "QuickBite_Receipt_" + receipt.id + ".txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+<script src="script1.js"></script>
+</body>
+</html>

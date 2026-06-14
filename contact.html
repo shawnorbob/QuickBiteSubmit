@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About – QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .navbar { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 12px; }
+    .logo { object-fit:contain; filter:sepia(0.4); }
+    .contact p { margin:6px 0; font-size:15px; }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <h2 style="color:antiquewhite;">QuickBite</h2>
+  <img class="logo" src="logo.png" alt="Logo" style="height:34px;width:28px;">
+</div>
+<div class="container" style="background-color:rgb(122, 223, 119);">
+  <br>
+  <button onclick="aboutqb()" style="color:blue;background-color:aquamarine;">About QuickBite</button>
+
+  <div id="aboutSection" style="display:none;background-color:lightgray;padding:16px;border-radius:10px;margin-top:12px;">
+    <h2 style="text-align:center;">About Us</h2>
+    <p>QuickBite is a school-based food ordering service built to make meal ordering simple and stress-free. Whether you're a teacher grabbing lunch between classes or a student ordering before the rush, QuickBite keeps everything organized and moving fast.</p>
+    <br>
+    <h3>What We Offer</h3>
+    <p>Burgers, pizzas, meals, breakfast, sides, beverages and more — with customizable options for meat type, flavour, and quantity. We also offer optional delivery straight to your location, secure card payment, and instant receipts.</p>
+    <br>
+    <h3>Who We Serve</h3>
+    <p>Teachers and students — quick ordering that fits around a busy school day with no long queues.</p>
+    <br>
+    <h3>Our Mission</h3>
+    <p>To provide every student and teacher with a fast, organized, and reliable way to order food — so less time is spent waiting and more time is spent enjoying.</p>
+  </div>
+
+  <br><br>
+  <h2>Contact Us</h2>
+  <div class="contact">
+    <p>Phone: 1 876-876-5543 &nbsp;|&nbsp; 1 876-876-5523</p>
+    <p>WhatsApp: 1 876-654-2321</p>
+    <p>Email: quicbitefastservice@qbf.service.com</p>
+  </div>
+  <br><br>
+  <a href="receipt.html"><button>Receipt</button></a>
+  <a href="index.html"><button>Logout</button></a>
+</div>
+<script>
+function aboutqb() {
+  const about = document.getElementById("aboutSection");
+  about.style.display = about.style.display === "none" ? "block" : "none";
+}
+</script>
+<script src="script1.js"></script>
+</body>
+</html>

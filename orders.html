@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders – QuickBite</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .navbar { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 12px; }
+    .logo { object-fit:contain; filter:sepia(0.4); }
+
+    /* ── Only the order list items and remove button ── */
+    #orderList {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    #orderList li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 12px;
+      padding: 12px 14px;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+    #orderList li span {
+      flex: 1;
+      font-size: 0.9rem;
+      color: #1b4332;
+      font-weight: 500;
+    }
+
+    .remove-btn {
+      background: none;
+      border: 1.5px solid #e63946;
+      color: #e63946;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, transform 0.15s;
+      flex-shrink: 0;
+    }
+    .remove-btn:hover {
+      background: #e63946;
+      color: white;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <h2 style="color:antiquewhite;">QuickBite</h2>
+  <img class="logo" src="logo.png" alt="Logo" style="height:34px;width:28px;">
+</div>
+<div class="container" style="background-color:rgb(122, 223, 119);">
+  <h1>Your Orders</h1>
+  <ul id="orderList"></ul>
+  <h2 id="total"></h2>
+  <p id="emptyMessage"></p>
+  <br><br>
+  <p style="color:brown;">
+    Click <b>"Include Delivery"</b> only if you want your order delivered to you.
+  </p>
+  <button onclick="includeDelivery()" style="color:blue;background-color:aquamarine;">
+    Include Delivery
+  </button>
+  <p id="fee" style="color:black;font-weight:bold;display:none;">Delivery Fee: $200. Pay on Delivery</p>
+  <input type="number" id="mobile" placeholder="Enter mobile number for delivery" style="display:none;margin:20px auto;">
+  <input type="text" id="location" placeholder="Enter location for delivery" style="display:none;margin:20px auto;">
+  <br><br>
+  <button onclick="clearOrders()">Clear Orders</button>
+  <button onclick="proceedToPayment()">Proceed to Payment</button>
+  <br><br>
+  <a href="menu.html"><button>Go Back to Menu</button></a>
+</div>
+
+<script>
+  // ── REMOVE A SINGLE ORDER ITEM ──────────────────────────────────────────
+  function removeOrder(index) {
+    const userID = localStorage.getItem("userID") || "guest";
+    const key    = "orders_" + userID;
+    const orders = JSON.parse(localStorage.getItem(key)) || [];
+    orders.splice(index, 1);
+    localStorage.setItem(key, JSON.stringify(orders));
+    displayOrders();
+  }
+
+  // ── OVERRIDE displayOrders to include styled Remove buttons ────────────
+  window.addEventListener("load", function () {
+    displayOrders = function () {
+      const list         = document.getElementById("orderList");
+      const totalDisplay = document.getElementById("total");
+      const emptyMsg     = document.getElementById("emptyMessage");
+      if (!list) return;
+
+      const userID        = localStorage.getItem("userID") || "guest";
+      const currentOrders = JSON.parse(localStorage.getItem("orders_" + userID)) || [];
+      list.innerHTML = "";
+      let total = 0;
+
+      if (currentOrders.length === 0) {
+        if (emptyMsg)     emptyMsg.textContent = "No items ordered yet.";
+        if (totalDisplay) totalDisplay.textContent = "";
+        return;
+      }
+      if (emptyMsg) emptyMsg.textContent = "";
+
+      currentOrders.forEach((o, index) => {
+        const li   = document.createElement("li");
+        const cost = o.quantity * o.price;
+        total += cost;
+
+        li.innerHTML = `
+          <span>${o.item}${o.type ? ` (${o.type})` : ""} &times;${o.quantity} &mdash; $${cost}</span>
+          <button class="remove-btn" onclick="removeOrder(${index})">✕ Remove</button>
+        `;
+        list.appendChild(li);
+      });
+
+      if (totalDisplay) totalDisplay.textContent = "Total: $" + total;
+    };
+
+    displayOrders();
+  });
+</script>
+
+<script src="script1.js"></script>
+</body>
+</html>

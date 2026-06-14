@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite – Home</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .navbar { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 12px; }
+    .logo { object-fit:contain; filter:sepia(0.4); }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <h2 style="color:antiquewhite;">QuickBite</h2>
+  <img class="logo" src="logo.png" alt="Logo" style="height:34px;width:28px;">
+</div>
+<div class="container" style="background-color:#0ff50733;">
+  <h1>Welcome to QuickBite</h1>
+  <img src="logo.png" alt="Logo" style="height:102px;width:132px;"><br><br>
+  <pre style="font-family:inherit;">“Fast Orders. Zero Hassle.”</pre>
+  <br><br>
+  <p style="color:rgb(241, 9, 9);">Please fill in all fields carefully before starting your order.</p>
+
+  <input type="text" id="username" placeholder="Enter your name"><br>
+  <input type="number" id="userID" placeholder="Enter your User ID (8 digits)"><br>
+  <input type="text" id="department" placeholder="Enter your Department"><br>
+
+  <br>
+  <label style="display:inline-flex;align-items:center;gap:6px;">
+    <input type="radio" name="area" value="Teacher"> Teacher
+  </label><br>
+  <label style="display:inline-flex;align-items:center;gap:6px;">
+    <input type="radio" name="area" value="Student"> Student
+  </label>
+  <br><br>
+  <button type="button" onclick="startOrder()">Start Ordering</button>
+  <p id="message"></p>
+</div>
+<script>
+ 
+</script>
+<script src="script1.js"></script>
+</body>
+</html>
